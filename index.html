@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#202020">
+<meta name="description" content="Интерактивная браузерная симуляция рабочего стола Windows 11 с приложениями, файлами, настройками и играми.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Рабочий стол Windows 11</title>
 <meta name="claude:search" content="Браузерная симуляция рабочего стола в стиле Windows 11: меню Пуск, панель задач, окна с привязкой, Проводник с файлами, Блокнот, Калькулятор, Параметры, Терминал, Paint, Диспетчер задач, Сапёр, Змейка, 2048, Утилиты, Фокус, Студия кода, Помощник, Музыка. Похожа на веб-ОС и эмулятор Windows. Независимая имитация, не продукт Microsoft.">
 <style>
@@ -2959,6 +2964,11 @@ function musicInit(win) {
     $('#lk-name').textContent = S.userName; updateClock();
     const qs = location.hash;
     bootSequence().then(() => { if (qs === '#skip') { signIn(); } });
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(err => console.warn('Offline mode unavailable:', err));
+    }, { once: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
