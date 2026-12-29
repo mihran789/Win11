@@ -1,6 +1,6 @@
 'use strict';
 const CACHE_PREFIX = 'win11-web-desktop-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 const BASE = new URL('./', self.location.href);
 const CORE = [
   new URL('./', BASE).href,
