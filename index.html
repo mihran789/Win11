@@ -291,6 +291,7 @@ const S = Object.assign({}, DEF, store.get('settings', {}));
 let saveT = 0;
 function saveS() { clearTimeout(saveT); saveT = setTimeout(() => store.set('settings', S), 150); }
 ['appcenter','devmgr','updatecenter'].forEach(id => { if (!S.startPins.includes(id)) S.startPins.push(id); });
+if (!S.startPins.includes('cloudgaming')) S.startPins.push('cloudgaming');
 
 
 /* ---------- время ---------- */
@@ -3025,6 +3026,37 @@ function updateCenterInit(win){
   root.append(h('div',{style:'font-size:24px;font-weight:700'},'Центр обновления Windows'),h('p',{style:'opacity:.72;line-height:1.5'},'Проверка версии веб-симулятора. Это не подключение к Windows Update.'),status,progress,btn,h('div',{style:'margin-top:22px;padding:14px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--border,#dce1e8)'},h('b',{},'Драйверы и безопасность'),h('p',{style:'font-size:13px;line-height:1.5;opacity:.75'},'Не загружайте драйверы с неизвестных сайтов. Используйте Windows Update или официальную страницу производителя вашего компьютера/компонента.')));
 }
 defApp('updatecenter',{name:'Центр обновления',icon:IC.settings,kw:'windows update updatecenter обновления windows обновить',w:650,h:500,minW:340,minH:400,init:updateCenterInit});
+
+
+/* ---- Linux Cloud Gaming hub ---- */
+function cloudGamingInit(win) {
+  const root=win.body;
+  root.style.cssText='padding:0;overflow:auto;background:var(--surface,#f3f6fb);color:var(--text,#202124)';
+  const hero=h('div',{style:'padding:24px 20px;background:linear-gradient(125deg,#101d37,#1769aa);color:white'},
+    h('div',{style:'font-size:11px;letter-spacing:1.4px;opacity:.8'},'WIN11 · CLOUD GAMING'),
+    h('div',{style:'font-size:26px;font-weight:750;margin-top:8px'},'Linux Gaming Cloud'),
+    h('div',{style:'font-size:13px;line-height:1.5;opacity:.9;margin-top:7px'},'Играй на облачных GPU-серверах с телефона. Игры запускаются в облаке, а на устройство передаётся видеопоток.'));
+  const stats=h('div',{style:'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 14px'},
+    ...[['Платформа','Linux / Cloud'],['Устройство','Android'],['Подключение','Интернет']].map(([a,b])=>h('div',{style:'background:var(--card,#fff);border:1px solid var(--border,#dce1e8);border-radius:10px;padding:11px 7px;text-align:center'},h('div',{style:'font-size:10px;opacity:.65'},a),h('div',{style:'font-size:13px;font-weight:700;margin-top:5px'},b))));
+  const featured=h('section',{style:'margin:0 14px 13px;padding:15px;border:1px solid var(--border,#dce1e8);border-radius:12px;background:var(--card,#fff)'},
+    h('div',{style:'display:flex;align-items:center;gap:10px'},h('div',{style:'width:42px;height:42px;border-radius:11px;background:#76b900;color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px'},'N'),h('div',{style:'flex:1'},h('div',{style:'font-weight:750;font-size:17px'},'GeForce NOW · GFN.AM'),h('div',{style:'font-size:11px;opacity:.7'},'Облачный игровой сервис для Армении'))),
+    h('p',{style:'font-size:13px;line-height:1.55;opacity:.82;margin:12px 0'},'Запускает поддерживаемые игры из Steam, Epic Games, Ubisoft и других библиотек на удалённых NVIDIA-серверах. Устанавливать игры на телефон не нужно.'),
+    h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px'},h('div',{style:'padding:9px;border-radius:8px;background:var(--surface,#f3f6fb);font-size:12px'},h('b',{},'Бесплатно'),h('div',{style:'opacity:.7;margin-top:3px'},'30 минут за сессию')),h('div',{style:'padding:9px;border-radius:8px;background:var(--surface,#f3f6fb);font-size:12px'},h('b',{},'Платно'),h('div',{style:'opacity:.7;margin-top:3px'},'Дольше и выше приоритет'))),
+    h('a',{class:'btn primary',style:'display:flex;justify-content:center;width:100%;box-sizing:border-box;padding:12px',href:'https://gfn.am/en/',target:'_blank',rel:'noopener noreferrer'},'Открыть GFN.AM ↗'),
+    h('div',{style:'font-size:11px;opacity:.65;margin-top:8px'},'Нужна регистрация. Бесплатный тариф может иметь очередь и ограничение времени.'));
+  const steps=h('section',{style:'margin:0 14px 14px;padding:15px;border:1px solid var(--border,#dce1e8);border-radius:12px;background:var(--card,#fff)'},
+    h('div',{style:'font-size:16px;font-weight:700;margin-bottom:10px'},'Как начать играть'),
+    ...[['1','Открой GFN.AM и создай аккаунт.'],['2','Установи приложение Android или запусти поддерживаемый веб-клиент.'],['3','Подключи Steam / Epic / Ubisoft.'],['4','Выбери поддерживаемую игру и нажми «Играть».']].map(([n,t])=>h('div',{style:'display:flex;gap:10px;align-items:flex-start;margin:9px 0;font-size:13px;line-height:1.45'},h('b',{style:'flex:0 0 23px;height:23px;border-radius:50%;background:#1769aa;color:white;display:grid;place-items:center'},n),h('span',{},t))));
+  const links=h('section',{style:'margin:0 14px 16px;padding:15px;border:1px solid var(--border,#dce1e8);border-radius:12px;background:var(--card,#fff)'},
+    h('div',{style:'font-weight:700;margin-bottom:8px'},'Другие игровые платформы'),
+    h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
+      h('a',{class:'btn sm',href:'https://store.steampowered.com/',target:'_blank',rel:'noopener noreferrer'},'Steam ↗'),
+      h('a',{class:'btn sm',href:'https://www.protondb.com/',target:'_blank',rel:'noopener noreferrer'},'ProtonDB ↗'),
+      h('a',{class:'btn sm',href:'https://lutris.net/',target:'_blank',rel:'noopener noreferrer'},'Lutris ↗')),
+    h('p',{style:'font-size:11px;line-height:1.5;opacity:.65;margin:10px 0 0'},'Важно: эта панель — лаунчер. Она не создаёт собственный GPU-сервер и не превращает GitHub Pages в игровой компьютер. Для отдельного Linux PC с полным рабочим столом потребуется удалённый сервер с GPU.'));
+  root.append(hero,stats,featured,steps,links);
+}
+defApp('cloudgaming',{name:'Облачный гейминг',icon:IC.browser,kw:'cloud gaming linux games nvidia geforce now steam облачные игры',w:760,h:680,minW:340,minH:480,init:cloudGamingInit});
 
 /* Часть 6: запуск, горячие клавиши, жесты */
 (function () {
