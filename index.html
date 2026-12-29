@@ -2902,6 +2902,104 @@ function musicInit(win) {
   function draw() { list.innerHTML = ''; if (!L.length) list.append(h('div', { class: 'tl-stat' }, 'Нажмите «Добавить файлы» и выберите музыку из памяти телефона или компьютера. Список живёт, пока открыта страница.')); L.forEach((t, k) => list.append(h('div', { class: 'mu-it' + (k === i ? ' on' : ''), onclick: () => play(k) }, (k === i ? '▶ ' : '') + t.n))); }
   new MutationObserver(() => { if (!root.isConnected) au.pause(); }).observe(document.body, { childList: true, subtree: true }); draw();
 }
+
+/* ---- Центр приложений и системные инструменты ---- */
+const REAL_SOFTWARE = [
+  {name:'Google Chrome',cat:'Интернет',desc:'Веб-браузер Google',url:'https://www.google.com/chrome/',vendor:'Google'},
+  {name:'Mozilla Firefox',cat:'Интернет',desc:'Браузер с защитой приватности',url:'https://www.mozilla.org/firefox/new/',vendor:'Mozilla'},
+  {name:'VLC media player',cat:'Мультимедиа',desc:'Проигрыватель аудио и видео',url:'https://www.videolan.org/vlc/',vendor:'VideoLAN'},
+  {name:'7-Zip',cat:'Утилиты',desc:'Архиватор файлов',url:'https://www.7-zip.org/',vendor:'7-Zip'},
+  {name:'LibreOffice',cat:'Офис',desc:'Текстовые документы, таблицы и презентации',url:'https://www.libreoffice.org/download/download-libreoffice/',vendor:'The Document Foundation'},
+  {name:'GIMP',cat:'Графика',desc:'Редактор изображений',url:'https://www.gimp.org/downloads/',vendor:'GIMP'},
+  {name:'Visual Studio Code',cat:'Разработка',desc:'Редактор кода и разработка',url:'https://code.visualstudio.com/Download',vendor:'Microsoft'},
+  {name:'Blender',cat:'Графика',desc:'3D-моделирование и анимация',url:'https://www.blender.org/download/',vendor:'Blender Foundation'},
+  {name:'OBS Studio',cat:'Мультимедиа',desc:'Запись экрана и потоковое вещание',url:'https://obsproject.com/download',vendor:'OBS Project'},
+  {name:'Discord',cat:'Общение',desc:'Голосовые и текстовые чаты',url:'https://discord.com/download',vendor:'Discord'},
+  {name:'Steam',cat:'Игры',desc:'Платформа компьютерных игр',url:'https://store.steampowered.com/about/',vendor:'Valve'},
+  {name:'Zoom Workplace',cat:'Общение',desc:'Видеоконференции',url:'https://zoom.us/download',vendor:'Zoom'},
+  {name:'Paint.NET',cat:'Графика',desc:'Редактор изображений для Windows',url:'https://www.getpaint.net/download.html',vendor:'dotPDN'},
+  {name:'Notepad++',cat:'Разработка',desc:'Текстовый редактор и редактор кода',url:'https://notepad-plus-plus.org/downloads/',vendor:'Notepad++'},
+  {name:'Audacity',cat:'Мультимедиа',desc:'Запись и редактирование звука',url:'https://www.audacityteam.org/download/',vendor:'Audacity'}
+];
+function appCenterInit(win) {
+  const root=win.body; root.style.cssText='padding:0;overflow:auto;background:var(--surface,#f5f6f8);color:var(--text,#202124)';
+  let installed=store.get('w11-real-apps-installed',[]);
+  if(!Array.isArray(installed)) installed=[];
+  let category='Все', query='';
+  const cats=['Все',...new Set(REAL_SOFTWARE.map(x=>x.cat))];
+  const head=h('div',{style:'padding:22px 24px 12px;background:linear-gradient(120deg,#e9f2ff,#f5f6f8)'},h('div',{style:'font-size:25px;font-weight:700'},'Библиотека приложений'),h('div',{style:'opacity:.72;margin-top:5px'},'Каталог настоящих программ. Загрузка — с официальных сайтов разработчиков.'));
+  const search=h('input',{placeholder:'Найти приложение…',style:'width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #c9d2df;border-radius:9px;background:white;color:#202124'});
+  const filters=h('div',{style:'display:flex;gap:7px;overflow:auto;padding:12px 0'});
+  const list=h('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;padding:0 18px 22px'});
+  function draw(){
+    filters.innerHTML='';
+    cats.forEach(c=>{const b=h('button',{class:'btn sm'+(category===c?' primary':''),onclick:()=>{category=c;draw();}},c);filters.append(b);});
+    list.innerHTML='';
+    const rows=REAL_SOFTWARE.filter(a=>(category==='Все'||a.cat===category)&&(a.name+' '+a.desc+' '+a.vendor).toLowerCase().includes(query.toLowerCase()));
+    rows.forEach(a=>{
+      const yes=installed.includes(a.name);
+      const card=h('div',{style:'background:var(--card,#fff);border:1px solid var(--border,#dce1e8);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:8px;min-height:142px'},
+        h('div',{style:'font-weight:700;font-size:15px'},a.name),
+        h('div',{style:'font-size:12px;opacity:.65'},a.cat+' · '+a.vendor),
+        h('div',{style:'font-size:13px;line-height:1.4;flex:1'},a.desc),
+        h('div',{style:'display:flex;gap:7px;flex-wrap:wrap'},
+          h('button',{class:'btn sm'+(yes?'':' primary'),onclick:()=>{if(yes){installed=installed.filter(x=>x!==a.name);store.set('w11-real-apps-installed',installed);draw();}else{installed.push(a.name);store.set('w11-real-apps-installed',installed);draw();}}},yes?'Добавлено в симулятор':'＋ В библиотеку'),
+          h('a',{class:'btn sm',href:a.url,target:'_blank',rel:'noopener noreferrer'},'Официальная загрузка ↗')));
+      list.append(card);
+    });
+    if(!rows.length)list.append(h('div',{style:'padding:20px;opacity:.7'},'Ничего не найдено.'));
+  }
+  search.addEventListener('input',()=>{query=search.value;draw();});
+  root.append(head,h('div',{style:'padding:14px 18px 0'},search,filters),list,
+    h('div',{style:'padding:0 18px 20px;font-size:12px;opacity:.7;line-height:1.5'},'«Добавить в библиотеку» отмечает программу установленной только внутри симулятора. Настоящая установка Windows-программы требует Windows и не выполняется этой веб-страницей.'));
+  draw();
+}
+defApp('appcenter',{name:'Центр приложений',icon:IC.browser,kw:'store appcenter apps магазин приложения программы загрузки',w:850,h:650,minW:340,minH:420,init:appCenterInit});
+
+function deviceManagerInit(win){
+  const root=win.body;root.style.cssText='padding:18px;overflow:auto;background:var(--surface,#f5f6f8);color:var(--text,#202124)';
+  const groups=[
+    ['Процессоры','CPU · сведения браузера не раскрывают модель процессора'],
+    ['Видеоадаптеры','Графический адаптер · точная модель недоступна веб-странице'],
+    ['Сетевые адаптеры','Wi-Fi / мобильная сеть · подключение браузера'],
+    ['Bluetooth','Bluetooth · доступность зависит от браузера и разрешений'],
+    ['Аудиовходы и аудиовыходы','Микрофон и динамики · разрешение запрашивается отдельно'],
+    ['Камеры','Камера · разрешение запрашивается отдельно'],
+    ['Устройства Android / USB','USB и системные устройства телефона недоступны веб-странице']
+  ];
+  const info=h('div',{style:'padding:14px;border:1px solid var(--border,#dce1e8);border-radius:10px;background:var(--card,#fff);margin-bottom:14px'},
+    h('div',{style:'font-size:20px;font-weight:700;margin-bottom:6px'},'Диспетчер устройств'),
+    h('div',{style:'font-size:13px;line-height:1.5;opacity:.75'},'Это безопасная визуализация. Браузер не может читать полный список устройств, проверять драйверы или устанавливать их.'));
+  const list=h('div',{style:'display:flex;flex-direction:column;gap:7px'});
+  groups.forEach(([name,desc],i)=>{
+    const detail=h('div',{style:'display:none;padding:10px 12px 12px 38px;font-size:12px;line-height:1.5;opacity:.78'},desc+' Статус: сведения ограничены браузерной средой.');
+    const row=h('button',{class:'btn',style:'width:100%;justify-content:flex-start;text-align:left;padding:12px;display:flex;gap:10px;align-items:center',onclick:()=>{detail.style.display=detail.style.display==='none'?'block':'none';}},'▸',h('span',{style:'font-weight:600'},name),h('span',{style:'margin-left:auto;opacity:.6;font-size:11px'},'Информация'));
+    const wrap=h('div',{style:'border:1px solid var(--border,#dce1e8);border-radius:9px;background:var(--card,#fff);overflow:hidden'},row,detail);list.append(wrap);
+  });
+  const ua=h('div',{style:'font-size:12px;line-height:1.6;opacity:.75;overflow-wrap:anywhere;margin:12px 0'},'Браузер: '+navigator.userAgent+' · Платформа: '+(navigator.platform||'не сообщается')+' · Экран: '+screen.width+' × '+screen.height);
+  const links=[
+    ['Intel','https://www.intel.com/content/www/us/en/support/detect.html'],
+    ['NVIDIA','https://www.nvidia.com/Download/index.aspx'],
+    ['AMD','https://www.amd.com/en/support/download/drivers.html'],
+    ['Microsoft Update Catalog','https://www.catalog.update.microsoft.com/']
+  ];
+  root.append(info,list,ua,h('h3',{style:'margin:18px 0 8px'},'Официальные центры драйверов'),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},links.map(([n,u])=>h('a',{class:'btn sm',href:u,target:'_blank',rel:'noopener noreferrer'},n+' ↗'))));
+}
+defApp('devmgr',{name:'Диспетчер устройств',icon:IC.pc,kw:'device manager devmgr диспетчер устройств драйверы оборудование',w:720,h:620,minW:340,minH:420,init:deviceManagerInit});
+
+function updateCenterInit(win){
+  const root=win.body;root.style.cssText='padding:22px;overflow:auto;background:var(--surface,#f5f6f8);color:var(--text,#202124)';
+  const status=h('div',{style:'padding:18px;border:1px solid var(--border,#dce1e8);border-radius:12px;background:var(--card,#fff);margin:12px 0'});
+  const progress=h('div',{style:'height:7px;background:#dce3ed;border-radius:8px;overflow:hidden;display:none;margin:14px 0'},h('div',{style:'height:100%;width:0;background:#1677df;transition:width .4s'}));
+  const bar=progress.firstChild;
+  const btn=h('button',{class:'btn primary',onclick:()=>{
+    btn.disabled=true;btn.textContent='Проверка…';progress.style.display='block';bar.style.width='10%';status.textContent='Проверяем доступность веб-обновлений симулятора…';
+    let n=10;const timer=setInterval(()=>{n=Math.min(100,n+18);bar.style.width=n+'%';if(n>=100){clearInterval(timer);btn.disabled=false;btn.textContent='Проверить снова';status.textContent='Симулятор обновлён. Настоящие обновления Windows и драйверов через браузер недоступны.';}},260);
+  }},'Проверить обновления');
+  root.append(h('div',{style:'font-size:24px;font-weight:700'},'Центр обновления Windows'),h('p',{style:'opacity:.72;line-height:1.5'},'Проверка версии веб-симулятора. Это не подключение к Windows Update.'),status,progress,btn,h('div',{style:'margin-top:22px;padding:14px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--border,#dce1e8)'},h('b',{},'Драйверы и безопасность'),h('p',{style:'font-size:13px;line-height:1.5;opacity:.75'},'Не загружайте драйверы с неизвестных сайтов. Используйте Windows Update или официальную страницу производителя вашего компьютера/компонента.')));
+}
+defApp('updatecenter',{name:'Центр обновления',icon:IC.settings,kw:'windows update updatecenter обновления windows обновить',w:650,h:500,minW:340,minH:400,init:updateCenterInit});
+
 /* Часть 6: запуск, горячие клавиши, жесты */
 (function () {
   let metaDown = false, metaCombo = false, supClick = false, lpT = 0, lpXY = null;
