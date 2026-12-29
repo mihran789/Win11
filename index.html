@@ -290,6 +290,8 @@ const DEF = {
 const S = Object.assign({}, DEF, store.get('settings', {}));
 let saveT = 0;
 function saveS() { clearTimeout(saveT); saveT = setTimeout(() => store.set('settings', S), 150); }
+['appcenter','devmgr','updatecenter'].forEach(id => { if (!S.startPins.includes(id)) S.startPins.push(id); });
+
 
 /* ---------- время ---------- */
 const DAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -2919,7 +2921,26 @@ const REAL_SOFTWARE = [
   {name:'Zoom Workplace',cat:'Общение',desc:'Видеоконференции',url:'https://zoom.us/download',vendor:'Zoom'},
   {name:'Paint.NET',cat:'Графика',desc:'Редактор изображений для Windows',url:'https://www.getpaint.net/download.html',vendor:'dotPDN'},
   {name:'Notepad++',cat:'Разработка',desc:'Текстовый редактор и редактор кода',url:'https://notepad-plus-plus.org/downloads/',vendor:'Notepad++'},
-  {name:'Audacity',cat:'Мультимедиа',desc:'Запись и редактирование звука',url:'https://www.audacityteam.org/download/',vendor:'Audacity'}
+  {name:'Audacity',cat:'Мультимедиа',desc:'Запись и редактирование звука',url:'https://www.audacityteam.org/download/',vendor:'Audacity'},
+  {name:'Microsoft Edge',cat:'Интернет',desc:'Веб-браузер Microsoft',url:'https://www.microsoft.com/edge/download',vendor:'Microsoft'},
+  {name:'Telegram Desktop',cat:'Общение',desc:'Мессенджер для компьютера',url:'https://desktop.telegram.org/',vendor:'Telegram'},
+  {name:'WhatsApp Desktop',cat:'Общение',desc:'Мессенджер WhatsApp',url:'https://www.whatsapp.com/download',vendor:'Meta'},
+  {name:'Spotify',cat:'Мультимедиа',desc:'Музыкальный сервис',url:'https://www.spotify.com/download/',vendor:'Spotify'},
+  {name:'HandBrake',cat:'Мультимедиа',desc:'Конвертер видео',url:'https://handbrake.fr/downloads.php',vendor:'HandBrake'},
+  {name:'KeePassXC',cat:'Утилиты',desc:'Менеджер паролей',url:'https://keepassxc.org/download/',vendor:'KeePassXC'},
+  {name:'Everything',cat:'Утилиты',desc:'Быстрый поиск файлов для Windows',url:'https://www.voidtools.com/downloads/',vendor:'voidtools'},
+  {name:'Rufus',cat:'Утилиты',desc:'Создание загрузочных USB-накопителей',url:'https://rufus.ie/',vendor:'Rufus'},
+  {name:'Git for Windows',cat:'Разработка',desc:'Git и инструменты разработчика',url:'https://git-scm.com/download/win',vendor:'Git'},
+  {name:'Python',cat:'Разработка',desc:'Язык программирования Python',url:'https://www.python.org/downloads/',vendor:'Python Software Foundation'},
+  {name:'Node.js',cat:'Разработка',desc:'Среда выполнения JavaScript',url:'https://nodejs.org/en/download',vendor:'OpenJS Foundation'},
+  {name:'Unity Hub',cat:'Разработка',desc:'Управление проектами Unity',url:'https://unity.com/download',vendor:'Unity'},
+  {name:'Epic Games Launcher',cat:'Игры',desc:'Игровая платформа Epic Games',url:'https://store.epicgames.com/download',vendor:'Epic Games'},
+  {name:'EA app',cat:'Игры',desc:'Игровая платформа EA',url:'https://www.ea.com/ea-app',vendor:'Electronic Arts'},
+  {name:'Battle.net',cat:'Игры',desc:'Игровой клиент Blizzard',url:'https://download.battle.net/',vendor:'Blizzard'},
+  {name:'Microsoft Teams',cat:'Общение',desc:'Рабочие чаты и видеовстречи',url:'https://www.microsoft.com/microsoft-teams/download-app',vendor:'Microsoft'},
+  {name:'Thunderbird',cat:'Интернет',desc:'Почтовый клиент',url:'https://www.thunderbird.net/',vendor:'Mozilla'},
+  {name:'Inkscape',cat:'Графика',desc:'Векторный графический редактор',url:'https://inkscape.org/release/',vendor:'Inkscape'},
+  {name:'Krita',cat:'Графика',desc:'Цифровая живопись и иллюстрация',url:'https://krita.org/en/download/',vendor:'KDE'}
 ];
 function appCenterInit(win) {
   const root=win.body; root.style.cssText='padding:0;overflow:auto;background:var(--surface,#f5f6f8);color:var(--text,#202124)';
@@ -2981,6 +3002,11 @@ function deviceManagerInit(win){
     ['Intel','https://www.intel.com/content/www/us/en/support/detect.html'],
     ['NVIDIA','https://www.nvidia.com/Download/index.aspx'],
     ['AMD','https://www.amd.com/en/support/download/drivers.html'],
+    ['Dell','https://www.dell.com/support/home/'],
+    ['HP','https://support.hp.com/drivers'],
+    ['Lenovo','https://pcsupport.lenovo.com/'],
+    ['ASUS','https://www.asus.com/support/download-center/'],
+    ['Acer','https://www.acer.com/us-en/support/drivers-and-manuals'],
     ['Microsoft Update Catalog','https://www.catalog.update.microsoft.com/']
   ];
   root.append(info,list,ua,h('h3',{style:'margin:18px 0 8px'},'Официальные центры драйверов'),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},links.map(([n,u])=>h('a',{class:'btn sm',href:u,target:'_blank',rel:'noopener noreferrer'},n+' ↗'))));
