@@ -1,0 +1,21 @@
+services:
+  linux-cloud-pc:
+    image: lscr.io/linuxserver/webtop:ubuntu-xfce
+    container_name: linux-cloud-pc
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Asia/Yerevan"
+      CUSTOM_USER: "${CLOUDPC_USER:?Set CLOUDPC_USER in .env}"
+      PASSWORD: "${CLOUDPC_PASSWORD:?Set CLOUDPC_PASSWORD in .env}"
+      TITLE: "Linux Cloud PC"
+    volumes:
+      - ./config:/config
+      - ./shared:/shared
+    ports:
+      # Keep the desktop private. Publish it through Tailscale Serve or an SSH tunnel.
+      - "127.0.0.1:3000:3000"
+    shm_size: "1gb"
+    restart: unless-stopped
