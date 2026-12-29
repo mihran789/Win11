@@ -27,6 +27,37 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Validate application JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inside = False
+                  self.parts = []
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.inside = True
+                      self.current = []
+              def handle_data(self, data):
+                  if self.inside:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.inside:
+                      self.parts.append("".join(self.current))
+                      self.inside = False
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          scripts = [part for part in parser.parts if part.strip()]
+          if not scripts:
+              raise SystemExit("No inline application script found")
+          Path("/tmp/win11-app.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/win11-app.js
+
       - name: Prepare website files
         run: |
           test -f index.html
