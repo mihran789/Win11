@@ -2962,8 +2962,18 @@ function musicInit(win) {
     $('#lk-go').addEventListener('click', signIn);
     $('#lk-pw').addEventListener('click', e => showMenu(0, 0, [{ label: 'Сон', onClick: () => powerScreen('sleep') }, { label: 'Завершение работы', onClick: () => powerScreen('off') }, { label: 'Перезагрузка', onClick: () => powerScreen('restart') }], { anchor: e.currentTarget, up: true }));
     $('#lk-name').textContent = S.userName; updateClock();
-    const qs = location.hash;
-    bootSequence().then(() => { if (qs === '#skip') { signIn(); } });
+    // Enter the desktop automatically. The lock screen remains available from the Start menu.
+    bootSequence().then(() => signIn()).catch(err => {
+      console.error('Windows 11 startup failed:', err);
+      const lock = $('#lock');
+      if (lock) {
+        lock.className = 'lock show signin';
+        const clock = $('.lk-clock', lock);
+        if (clock) clock.style.display = 'none';
+        const name = $('#lk-name');
+        if (name) name.textContent = 'Web Desktop';
+      }
+    });
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => {
